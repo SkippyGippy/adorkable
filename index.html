@@ -1385,14 +1385,94 @@
         }
       }
 
-      function createFlower(staggerFraction = 0) {
+      function getEffectiveDim(width, height) {
+        // Balanced scale on portrait mobile screens so flowers aren't overly tiny
+        return height > width
+          ? Math.min(width * 1.28, height * 0.68)
+          : Math.min(width, height);
+      }
+
+      /**
+       * Finds a non-overlapping (nx, ny, radiusFrac) spot against existing flowers.
+       * Uses best-candidate sampling and gently scales down radius if the bouquet is dense.
+       */
+      function placeFlowerWithoutOverlap(rng, baseRadiusFrac, existingFlowers) {
+        const w = Math.max(1, sceneState.width);
+        const h = Math.max(1, sceneState.height);
+        const effDim = getEffectiveDim(w, h);
+        const padFactor = 1.18; // Accounts for pulse + fade expansion + stem clearance
+
+        // Scale down slightly when target count is high so flowers fit without crowding
+        const densityScale = sceneState.targetCount > 8
+          ? clamp(Math.sqrt(8 / sceneState.targetCount), 0.62, 1.0)
+          : 1.0;
+
+        let radiusFrac = baseRadiusFrac * densityScale;
+        let bestCandidate = null;
+        let bestMinRatio = -1;
+
+        for (let attemptScale = 0; attemptScale < 3; attemptScale++) {
+          const rPx = radiusFrac * effDim;
+          const minX = Math.min(w * 0.42, Math.max(rPx * 0.95, w * 0.10));
+          const maxX = Math.max(w * 0.58, w - minX);
+          const minY = Math.min(h * 0.40, Math.max(rPx * 0.95, h * 0.10));
+          const maxY = Math.max(h * 0.60, h - Math.max(rPx * 1.12, h * 0.12));
+
+          for (let i = 0; i < 70; i++) {
+            const x = minX + rng() * Math.max(1, maxX - minX);
+            const y = minY + rng() * Math.max(1, maxY - minY);
+
+            let minRatio = Infinity;
+            let fits = true;
+            for (let j = 0; j < existingFlowers.length; j++) {
+              const other = existingFlowers[j];
+              const ox = other.nx * w;
+              const oy = other.ny * h;
+              const orPx = other.radiusFrac * effDim;
+              const reqDist = (rPx + orPx) * padFactor;
+              const dist = Math.hypot(x - ox, y - oy);
+              const ratio = dist / Math.max(1, reqDist);
+              if (ratio < minRatio) minRatio = ratio;
+              if (dist < reqDist) {
+                fits = false;
+              }
+            }
+
+            if (fits) {
+              return { nx: x / w, ny: y / h, radiusFrac };
+            }
+            if (minRatio > bestMinRatio) {
+              bestMinRatio = minRatio;
+              bestCandidate = { nx: x / w, ny: y / h, radiusFrac };
+            }
+          }
+
+          // Shrink radius slightly for next pass if screen is very crowded
+          radiusFrac *= 0.82;
+        }
+
+        if (bestCandidate) {
+          // Ensure even fallback has maximum separation
+          if (bestMinRatio < 1.0 && bestMinRatio > 0.45) {
+            bestCandidate.radiusFrac = clamp(bestCandidate.radiusFrac * bestMinRatio * 0.92, 0.065, 0.24);
+          }
+          return bestCandidate;
+        }
+
+        return {
+          nx: 0.18 + rng() * 0.64,
+          ny: 0.16 + rng() * 0.64,
+          radiusFrac
+        };
+      }
+
+      function createFlower(staggerFraction = 0, existingFlowers = sceneState.flowers) {
         const seed = (sceneState.nextSeed = (sceneState.nextSeed + 7919) % 2147483647);
         const rng = createRng(seed);
         const type = pickFlowerType(rng);
 
-        const isPortrait = sceneState.height > sceneState.width;
-        const nx = isPortrait ? (0.17 + rng() * 0.66) : (0.12 + rng() * 0.76);
-        const ny = 0.12 + rng() * 0.72; // Leave slight room below for stems
+        const baseRadiusFrac = type === 'lily' ? 0.13 + rng() * 0.10 : 0.12 + rng() * 0.12;
+        const placement = placeFlowerWithoutOverlap(rng, baseRadiusFrac, existingFlowers);
 
         const bloomDuration = 2.6 + rng() * 2.6;
         const holdDuration = 3.2 + rng() * 3.6;
@@ -1402,9 +1482,9 @@
         const flower = {
           seed,
           type,
-          nx,
-          ny,
-          radiusFrac: type === 'lily' ? 0.13 + rng() * 0.10 : 0.12 + rng() * 0.12,
+          nx: placement.nx,
+          ny: placement.ny,
+          radiusFrac: placement.radiusFrac,
           rotation: rng() * Math.PI * 2,
           spinSpeed: (rng() < 0.5 ? -1 : 1) * (0.04 + rng() * 0.09),
           pulseSpeed: 1.2 + rng() * 1.3,
@@ -1476,7 +1556,7 @@
         sceneState.flowers = [];
         for (let i = 0; i < sceneState.targetCount; i++) {
           const stagger = (i / Math.max(1, sceneState.targetCount)) * 0.78;
-          sceneState.flowers.push(createFlower(stagger));
+          sceneState.flowers.push(createFlower(stagger, sceneState.flowers));
         }
         rebuildAllFlowerGeometries();
       }
@@ -1508,7 +1588,8 @@
             if (sceneState.flowers.length > maxF) {
               sceneState.flowers.splice(i, 1);
             } else {
-              sceneState.flowers[i] = createFlower(0);
+              const others = sceneState.flowers.filter((_, idx) => idx !== i);
+              sceneState.flowers[i] = createFlower(0, others);
             }
             replaced = true;
           }
@@ -1687,10 +1768,7 @@
       function drawFlowerAtAge(ctx, flower, age, width, height, scale, alphaScale, atlasSpec, isGlowPass) {
         if (age < 0 || age > flower.totalDuration) return;
 
-        // Balanced scale on portrait mobile screens so flowers aren't overly tiny
-        const minDim = height > width
-          ? Math.min(width * 1.28, height * 0.68)
-          : Math.min(width, height);
+        const minDim = getEffectiveDim(width, height);
         const cx = flower.nx * width;
         const cy = flower.ny * height;
         const radius = flower.radiusFrac * minDim;
