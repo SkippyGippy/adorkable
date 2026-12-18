@@ -486,6 +486,81 @@
       opacity: 1;
     }
 
+    /* Mobile Gallery Save Preview Modal */
+    .gallery-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      background: rgba(0, 0, 0, 0.86);
+    }
+
+    .gallery-modal.open {
+      display: flex;
+    }
+
+    .gallery-card {
+      width: min(440px, 100%);
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      box-shadow: var(--panel-shadow);
+    }
+
+    .gallery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--pink-bright);
+      letter-spacing: 0.08em;
+    }
+
+    .gallery-tip {
+      font-size: 11px;
+      color: var(--pink-text);
+      line-height: 1.4;
+    }
+
+    .gallery-img-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--pink-dim);
+      overflow: hidden;
+      max-height: 58dvh;
+    }
+
+    .gallery-img-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 58dvh;
+      object-fit: contain;
+      user-select: auto;
+      -webkit-user-select: auto;
+      -webkit-touch-callout: default;
+      touch-action: auto;
+    }
+
+    .gallery-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-actions .btn {
+      flex: 1;
+      min-width: 110px;
+    }
+
     /* Mobile & Touch Responsive Adjustments */
     @media (max-width: 700px), (pointer: coarse) {
       .collapse-tab {
@@ -699,6 +774,24 @@
   </div>
 
   <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- Mobile Gallery Save Modal (for Share Sheet "Save Image" or long-press -> Save to Photos) -->
+  <div id="galleryModal" class="gallery-modal" role="dialog" aria-modal="true" aria-label="Save Image to Gallery">
+    <div class="gallery-card">
+      <div class="gallery-head">
+        <span id="galleryTitle">SAVE TO GALLERY</span>
+        <button id="galleryCloseBtn" class="sidebar-hint" type="button">CLOSE</button>
+      </div>
+      <div class="gallery-tip">Tap <strong>Save to Photos</strong> (select &ldquo;Save Image&rdquo;) or <strong>long-press</strong> the image below and choose <strong>Save to Photos</strong>.</div>
+      <div class="gallery-img-wrap">
+        <img id="galleryPreviewImg" alt="Exported X-FLORA artwork" />
+      </div>
+      <div class="gallery-actions">
+        <button id="galleryShareBtn" class="btn active" type="button">Save to Photos</button>
+        <button id="galleryFileBtn" class="btn" type="button">Download File</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -1904,7 +1997,13 @@
         savePngBtn: document.getElementById('savePngBtn'),
         resBtns: Array.from(document.querySelectorAll('.res-btn[data-scale]')),
         speedBtns: Array.from(document.querySelectorAll('.speed-btn[data-speed]')),
-        toast: document.getElementById('toast')
+        toast: document.getElementById('toast'),
+        galleryModal: document.getElementById('galleryModal'),
+        galleryTitle: document.getElementById('galleryTitle'),
+        galleryPreviewImg: document.getElementById('galleryPreviewImg'),
+        galleryShareBtn: document.getElementById('galleryShareBtn'),
+        galleryFileBtn: document.getElementById('galleryFileBtn'),
+        galleryCloseBtn: document.getElementById('galleryCloseBtn')
       };
 
       let toastTimer = null;
@@ -2138,8 +2237,15 @@
       }
 
       /* =====================================================================
-         SECTION 5: HIGH-RESOLUTION PNG EXPORT (HIGH-RES SPRITE ATLAS)
+         SECTION 5: HIGH-RESOLUTION PNG EXPORT (GALLERY ON MOBILE / FILE ON DESKTOP)
          ===================================================================== */
+      function isMobileDevice() {
+        return (
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+          (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024)
+        );
+      }
+
       function triggerFileDownload(href, filename, isBlobUrl) {
         const a = document.createElement('a');
         a.href = href;
@@ -2154,15 +2260,85 @@
         }, 30000);
       }
 
+      let pendingGalleryState = null;
+
+      function closeGalleryModal() {
+        el.galleryModal.classList.remove('open');
+        el.galleryPreviewImg.removeAttribute('src');
+        if (pendingGalleryState && pendingGalleryState.url) {
+          URL.revokeObjectURL(pendingGalleryState.url);
+        }
+        pendingGalleryState = null;
+      }
+
+      async function shareImageFile(file) {
+        if (!navigator.share || !navigator.canShare) return false;
+        try {
+          if (!navigator.canShare({ files: [file] })) return false;
+        } catch (_) {
+          return false;
+        }
+        await navigator.share({
+          files: [file],
+          title: 'X-FLORA'
+        });
+        return true;
+      }
+
+      function openGalleryModal(blob, filename, w, h) {
+        closeGalleryModal();
+        const url = URL.createObjectURL(blob);
+        const file = typeof File === 'function'
+          ? new File([blob], filename, { type: 'image/png' })
+          : null;
+        pendingGalleryState = { blob, url, file, filename };
+        el.galleryTitle.textContent = `SAVE TO GALLERY // ${w}x${h}`;
+        el.galleryPreviewImg.src = url;
+        let canShareFiles = false;
+        try {
+          canShareFiles = Boolean(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+        } catch (_) {
+          canShareFiles = false;
+        }
+        el.galleryShareBtn.style.display = canShareFiles ? '' : 'none';
+        el.galleryModal.classList.add('open');
+      }
+
+      el.galleryCloseBtn.addEventListener('click', closeGalleryModal);
+      el.galleryModal.addEventListener('click', (e) => {
+        if (e.target === el.galleryModal) closeGalleryModal();
+      });
+
+      el.galleryShareBtn.addEventListener('click', async () => {
+        if (!pendingGalleryState || !pendingGalleryState.file) return;
+        try {
+          const ok = await shareImageFile(pendingGalleryState.file);
+          if (ok) {
+            showToast('CHOOSE "SAVE IMAGE" FOR GALLERY');
+            closeGalleryModal();
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          showToast('LONG-PRESS IMAGE -> SAVE TO PHOTOS');
+        }
+      });
+
+      el.galleryFileBtn.addEventListener('click', () => {
+        if (!pendingGalleryState) return;
+        const { url, filename } = pendingGalleryState;
+        triggerFileDownload(url, filename, false);
+        showToast(`DOWNLOADED ${filename}`);
+      });
+
       function exportHighResPng() {
         el.savePngBtn.textContent = 'Saving...';
         el.savePngBtn.disabled = true;
 
         try {
           const requestedScale = config.exportScale;
-          const isMobile = sceneState.width <= 700;
-          const maxDim = isMobile ? 4096 : 10000;
-          const maxArea = isMobile ? 16000000 : 64000000;
+          const mobile = isMobileDevice();
+          const maxDim = mobile ? 4096 : 10000;
+          const maxArea = mobile ? 16000000 : 64000000;
           const areaScale = Math.sqrt(maxArea / Math.max(1, sceneState.width * sceneState.height));
           const safeScale = Math.min(
             requestedScale,
@@ -2203,7 +2379,35 @@
             el.savePngBtn.disabled = false;
           };
 
-          // Synchronous data URL for <=16MP keeps user-gesture activation intact everywhere
+          // Mobile flow: try native Share Sheet ("Save Image" -> Photos/Gallery) or fall back to long-press preview
+          if (mobile && typeof outCanvas.toBlob === 'function') {
+            outCanvas.toBlob(async (blob) => {
+              finishUi();
+              if (!blob) {
+                showToast('EXPORT FAILED // TRY LOWER SCALE');
+                return;
+              }
+              const file = typeof File === 'function'
+                ? new File([blob], filename, { type: 'image/png' })
+                : null;
+              if (file) {
+                try {
+                  const shared = await shareImageFile(file);
+                  if (shared) {
+                    showToast('SAVED / SHARED');
+                    return;
+                  }
+                } catch (err) {
+                  if (err && err.name === 'AbortError') return;
+                  // Gesture expired or share blocked -> open preview modal with fresh Share tap & long-press
+                }
+              }
+              openGalleryModal(blob, filename, w, h);
+            }, 'image/png');
+            return;
+          }
+
+          // Desktop flow: synchronous data URL for <=16MP keeps user-gesture activation intact
           if (w * h <= 16000000) {
             try {
               const dataUrl = outCanvas.toDataURL('image/png');
