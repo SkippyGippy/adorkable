@@ -794,6 +794,10 @@
           <input id="optGreen" type="checkbox" checked />
           <span>Botanical Green (Stems &amp; Leaves)</span>
         </label>
+        <label class="check-item check-item-wide">
+          <input id="optHehe" type="checkbox" />
+          <span>hehe</span>
+        </label>
       </div>
 
       <div class="section-label">Actions</div>
@@ -940,6 +944,7 @@
         rain: true,
         scanlines: true,
         botanicalGreen: true,
+        heheMode: false,
         exportScale: 1
       };
 
@@ -1943,37 +1948,107 @@
         }
       }
 
+      const HEHE_PHRASE = 'I love you ';
+      const charAtlasCache = new Map();
+
+      function getCharSprite(ch, colorHex, atlasSpec) {
+        const key = `${atlasSpec.fontPx}|${config.theme}|${colorHex}|${ch}`;
+        let entry = charAtlasCache.get(key);
+        if (entry) return entry;
+
+        const crisp = document.createElement('canvas');
+        crisp.width = atlasSpec.crispTile;
+        crisp.height = atlasSpec.crispTile;
+        const cCtx = crisp.getContext('2d');
+        cCtx.font = `700 ${atlasSpec.fontPx}px ${FONT_FAMILY}`;
+        cCtx.textAlign = 'center';
+        cCtx.textBaseline = 'middle';
+        cCtx.fillStyle = colorHex;
+        cCtx.fillText(ch, atlasSpec.crispTile * 0.5, atlasSpec.crispTile * 0.5);
+
+        const glow = document.createElement('canvas');
+        glow.width = atlasSpec.glowTile;
+        glow.height = atlasSpec.glowTile;
+        const gCtx = glow.getContext('2d');
+        gCtx.font = `700 ${atlasSpec.fontPx}px ${FONT_FAMILY}`;
+        gCtx.textAlign = 'center';
+        gCtx.textBaseline = 'middle';
+        gCtx.fillStyle = colorHex;
+        gCtx.shadowColor = colorHex;
+        const blur = atlasSpec.fontPx > 80 ? 44 : 16;
+        if (config.theme === 'light') {
+          gCtx.shadowBlur = blur * 0.65;
+          gCtx.globalAlpha = 0.45;
+          gCtx.fillText(ch, atlasSpec.glowTile * 0.5, atlasSpec.glowTile * 0.5);
+        } else {
+          gCtx.shadowBlur = blur;
+          gCtx.fillText(ch, atlasSpec.glowTile * 0.5, atlasSpec.glowTile * 0.5);
+          gCtx.fillText(ch, atlasSpec.glowTile * 0.5, atlasSpec.glowTile * 0.5);
+        }
+
+        entry = { crisp, glow };
+        charAtlasCache.set(key, entry);
+        return entry;
+      }
+
+      function stampChar(ctx, ch, gx, gy, rot, glyphPx, alpha, colorHex, atlasSpec, isGlowPass) {
+        if (alpha <= 0.015 || ch === ' ') return;
+        const entry = getCharSprite(ch, colorHex, atlasSpec);
+        const s = glyphPx / atlasSpec.fontPx;
+        const mCos = Math.cos(rot) * s;
+        const mSin = Math.sin(rot) * s;
+        ctx.setTransform(mCos, mSin, -mSin, mCos, gx, gy);
+        ctx.globalAlpha = alpha;
+        if (isGlowPass) {
+          ctx.drawImage(entry.glow, -atlasSpec.glowTile * 0.5, -atlasSpec.glowTile * 0.5);
+        } else {
+          ctx.drawImage(entry.crisp, -atlasSpec.crispTile * 0.5, -atlasSpec.crispTile * 0.5);
+        }
+      }
+
       function drawRain(ctx, width, height, scale, atlasSpec) {
         if (!config.rain) return;
         const themeObj = PALETTES[config.theme];
         const palList = themeObj[config.palette] || themeObj['hot-pink'];
         const greenList = themeObj.greens;
         const lightBoost = config.theme === 'light' ? 1.25 : 1.0;
+        const hehe = config.heheMode;
 
         for (let idx = 0; idx < sceneState.rainDrops.length; idx++) {
           const drop = sceneState.rainDrops[idx];
           const x = drop.nx * width;
           const baseY = drop.ny * height;
-          const stepY = drop.size * 1.42 * scale;
-          const gPx = drop.size * scale;
+          const stepY = drop.size * (hehe ? 1.18 : 1.42) * scale;
+          const gPx = drop.size * (hehe ? 1.08 : 1.0) * scale;
           const useGreen = config.botanicalGreen && idx % 5 === 0;
           const pal = palList[idx % palList.length];
           const gPal = greenList[idx % greenList.length];
           const headHex = useGreen ? gPal.gBright : pal.bright;
           const tailHex = useGreen ? gPal.gMid : pal.mid;
+          const tailLen = hehe ? Math.max(drop.tailLen, HEHE_PHRASE.length) : drop.tailLen;
 
-          for (let k = 0; k < drop.tailLen; k++) {
+          for (let k = 0; k < tailLen; k++) {
             const y = baseY - k * stepY;
             if (y < -24 * scale || y > height + 24 * scale) continue;
             const isHead = k === 0;
-            const fade = Math.pow(1 - k / drop.tailLen, 1.35);
-            const rot = sceneState.time * drop.rotSpeed + drop.phase + k * 0.22;
-            const a = clamp(drop.alpha * fade * lightBoost * (isHead ? 1.35 : 0.92), 0, 0.48);
+            const fade = Math.pow(1 - k / tailLen, hehe ? 1.05 : 1.35);
+            const rot = hehe ? 0 : (sceneState.time * drop.rotSpeed + drop.phase + k * 0.22);
+            const a = clamp(drop.alpha * fade * lightBoost * (isHead ? 1.35 : (hehe ? 1.08 : 0.92)), 0, hehe ? 0.62 : 0.48);
 
-            if (isHead && config.glow) {
-              stampGlyph(ctx, x, y, rot, gPx * 1.08, a * 0.45, headHex, atlasSpec, true);
+            if (hehe) {
+              const charIdx = (tailLen - 1 - k) % HEHE_PHRASE.length;
+              const ch = HEHE_PHRASE[charIdx];
+              if (ch === ' ') continue;
+              if (isHead && config.glow) {
+                stampChar(ctx, ch, x, y, rot, gPx * 1.06, a * 0.45, headHex, atlasSpec, true);
+              }
+              stampChar(ctx, ch, x, y, rot, isHead ? gPx * 1.04 : gPx, a, isHead ? headHex : tailHex, atlasSpec, false);
+            } else {
+              if (isHead && config.glow) {
+                stampGlyph(ctx, x, y, rot, gPx * 1.08, a * 0.45, headHex, atlasSpec, true);
+              }
+              stampGlyph(ctx, x, y, rot, isHead ? gPx * 1.06 : gPx, a, isHead ? headHex : tailHex, atlasSpec, false);
             }
-            stampGlyph(ctx, x, y, rot, isHead ? gPx * 1.06 : gPx, a, isHead ? headHex : tailHex, atlasSpec, false);
           }
         }
 
@@ -2114,6 +2189,7 @@
         optRain: document.getElementById('optRain'),
         optScanlines: document.getElementById('optScanlines'),
         optGreen: document.getElementById('optGreen'),
+        optHehe: document.getElementById('optHehe'),
         randomizeBtn: document.getElementById('randomizeBtn'),
         pauseBtn: document.getElementById('pauseBtn'),
         topPauseBtn: document.getElementById('topPauseBtn'),
@@ -2250,6 +2326,13 @@
       el.optGreen.addEventListener('change', () => {
         config.botanicalGreen = el.optGreen.checked;
         rebuildAllFlowerGeometries();
+      });
+      el.optHehe.addEventListener('change', () => {
+        config.heheMode = el.optHehe.checked;
+        if (config.heheMode && !config.rain) {
+          config.rain = true;
+          el.optRain.checked = true;
+        }
       });
 
       el.randomizeBtn.addEventListener('click', () => {
