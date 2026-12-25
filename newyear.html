@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>X-FIRE // HAPPY NEW YEAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --pink: #ff2a85;
+      --pink-bright: #ff79c6;
+      --pink-text: #ffb3d9;
+      --pink-muted: rgba(255, 121, 198, 0.65);
+      --pink-dim: rgba(255, 42, 133, 0.28);
+      --pink-border: rgba(255, 42, 133, 0.45);
+      --panel-bg: rgba(4, 0, 6, 0.92);
+      --btn-bg: rgba(255, 42, 133, 0.08);
+      --btn-hover: rgba(255, 42, 133, 0.24);
+      --btn-active: rgba(255, 42, 133, 0.28);
+      --btn-hover-text: #ffffff;
+      --select-bg: #070008;
+      --panel-shadow: 0 0 18px rgba(255, 42, 133, 0.16), inset 0 0 12px rgba(255, 42, 133, 0.06);
+      --font-mono: 'Share Tech Mono', 'JetBrains Mono', 'Fira Code', 'Cascadia Mono', Consolas, monospace;
+      --sidebar-w: 274px;
+    }
+
+    body.light-mode {
+      --bg: #faf5f8;
+      --pink: #c90066;
+      --pink-bright: #9e004f;
+      --pink-text: #660033;
+      --pink-muted: rgba(128, 0, 64, 0.72);
+      --pink-dim: rgba(180, 0, 90, 0.22);
+      --pink-border: rgba(180, 0, 90, 0.42);
+      --panel-bg: rgba(255, 250, 253, 0.94);
+      --btn-bg: rgba(180, 0, 90, 0.06);
+      --btn-hover: rgba(180, 0, 90, 0.16);
+      --btn-active: rgba(180, 0, 90, 0.22);
+      --btn-hover-text: #36001b;
+      --select-bg: #fff8fb;
+      --panel-shadow: 0 4px 18px rgba(140, 0, 70, 0.12), inset 0 0 10px rgba(180, 0, 90, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--pink-bright);
+      font-family: var(--font-mono);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, label, a {
+      touch-action: manipulation;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: var(--bg);
+      touch-action: none;
+    }
+
+    /* =====================================================================
+       UI CHROME: LEFT COLLAPSIBLE SIDEBAR + TOP-RIGHT EXPORT + NAV PILL
+       ===================================================================== */
+    .hud-transition {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    body.ui-hidden .sidebar,
+    body.ui-hidden .export-bar,
+    body.ui-hidden .nav-pill {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.ui-hidden .sidebar {
+      transform: translateX(calc(-100% - 16px));
+    }
+
+    body.ui-hidden .export-bar {
+      transform: translateY(-16px);
+    }
+
+    body.ui-hidden .nav-pill {
+      transform: translateY(16px);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: calc(12px + env(safe-area-inset-left));
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      width: min(var(--sidebar-w), calc(100vw - 56px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      box-shadow: var(--panel-shadow);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar.collapsed {
+      transform: translateX(calc(-100% - 14px - env(safe-area-inset-left)));
+    }
+
+    .collapse-tab {
+      position: absolute;
+      top: 12px;
+      right: -30px;
+      width: 28px;
+      height: 36px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      border-left: none;
+      color: var(--pink-bright);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 4px 0 12px rgba(255, 42, 133, 0.14);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .collapse-tab:hover {
+      background: var(--btn-hover);
+      color: var(--btn-hover-text);
+    }
+
+    .sidebar-header {
+      padding: 11px 12px 9px;
+      border-bottom: 1px solid var(--pink-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      color: var(--pink-bright);
+      letter-spacing: 0.12em;
+    }
+
+    .sidebar-hint {
+      background: var(--btn-bg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--pink-muted);
+      border: 1px solid var(--pink-dim);
+      padding: 2px 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .sidebar-hint:hover {
+      background: var(--btn-hover);
+      color: var(--btn-hover-text);
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--pink-border) transparent;
+    }
+
+    .sidebar-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background: var(--pink-border);
+    }
+
+    .section-label {
+      font-size: 10px;
+      color: var(--pink-muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-bottom: 1px dashed var(--pink-dim);
+      padding-bottom: 3px;
+      margin-top: 2px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--pink-text);
+    }
+
+    .control-val {
+      color: var(--pink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--pink-dim);
+      border: 1px solid var(--pink-border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 13px;
+      background: var(--pink);
+      border: 1px solid #ffd1e8;
+      box-shadow: 0 0 6px var(--pink);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 11px;
+      height: 13px;
+      background: var(--pink);
+      border: 1px solid #ffd1e8;
+      border-radius: 0;
+      box-shadow: 0 0 6px var(--pink);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: var(--select-bg);
+      color: var(--pink-text);
+      border: 1px solid var(--pink-border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--pink);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border: 1px solid var(--pink-dim);
+      background: var(--btn-bg);
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--pink-text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .check-item-wide {
+      grid-column: 1 / -1;
+    }
+
+    .check-item:hover {
+      border-color: var(--pink-border);
+      background: var(--btn-hover);
+    }
+
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--pink-border);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item input[type="checkbox"]::before {
+      content: "X";
+      font-size: 9px;
+      line-height: 1;
+      color: var(--pink);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.12s, transform 0.12s;
+    }
+
+    .check-item input[type="checkbox"]:checked {
+      border-color: var(--pink);
+      background: var(--btn-active);
+    }
+
+    .check-item input[type="checkbox"]:checked::before {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--pink-border);
+    }
+
+    .seg-btn {
+      background: transparent;
+      color: var(--pink-muted);
+      border: none;
+      border-right: 1px solid var(--pink-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn:last-child {
+      border-right: none;
+    }
+
+    .seg-btn.active {
+      background: var(--btn-active);
+      color: var(--btn-hover-text);
+    }
+
+    .seg-btn:hover:not(.active) {
+      background: var(--btn-hover);
+      color: var(--pink-text);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--btn-bg);
+      color: var(--pink-text);
+      border: 1px solid var(--pink-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 7px 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover);
+      color: var(--btn-hover-text);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .btn.active {
+      background: var(--btn-active);
+      border-color: var(--pink);
+      color: var(--btn-hover-text);
+    }
+
+    .export-bar {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      box-shadow: var(--panel-shadow);
+    }
+
+    .res-group {
+      display: flex;
+      border: 1px solid var(--pink-dim);
+    }
+
+    .res-btn {
+      background: transparent;
+      color: var(--pink-muted);
+      border: none;
+      border-right: 1px solid var(--pink-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .res-btn:last-child {
+      border-right: none;
+    }
+
+    .res-btn.active {
+      background: var(--btn-active);
+      color: var(--btn-hover-text);
+    }
+
+    .res-btn:hover:not(.active) {
+      background: var(--btn-hover);
+      color: var(--pink-text);
+    }
+
+    .save-btn {
+      padding: 5px 11px;
+      font-size: 11px;
+    }
+
+    .nav-pill {
+      position: fixed;
+      right: calc(12px + env(safe-area-inset-right));
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      box-shadow: var(--panel-shadow);
+      color: var(--pink-bright);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.15s, color 0.15s;
+    }
+
+    .nav-pill:hover {
+      background: var(--btn-hover);
+      color: var(--btn-hover-text);
+    }
+
+    .nav-pill:active {
+      transform: translateY(1px);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      padding: 6px 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      color: var(--pink-text);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      box-shadow: var(--panel-shadow);
+    }
+
+    .toast.visible {
+      opacity: 1;
+    }
+
+    .gallery-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      background: rgba(0, 0, 0, 0.86);
+    }
+
+    .gallery-modal.open {
+      display: flex;
+    }
+
+    .gallery-card {
+      width: min(440px, 100%);
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      box-shadow: var(--panel-shadow);
+    }
+
+    .gallery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--pink-bright);
+      letter-spacing: 0.08em;
+    }
+
+    .gallery-tip {
+      font-size: 11px;
+      color: var(--pink-text);
+      line-height: 1.4;
+    }
+
+    .gallery-img-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--pink-dim);
+      overflow: hidden;
+      max-height: 58dvh;
+    }
+
+    .gallery-img-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 58dvh;
+      object-fit: contain;
+      user-select: auto;
+      -webkit-user-select: auto;
+      -webkit-touch-callout: default;
+      touch-action: auto;
+    }
+
+    .gallery-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-actions .btn {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    @media (max-width: 700px), (pointer: coarse) {
+      .collapse-tab {
+        right: -38px;
+        width: 36px;
+        height: 44px;
+        font-size: 18px;
+      }
+
+      input[type="range"] {
+        height: 6px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 22px;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 22px;
+      }
+
+      select {
+        font-size: 16px;
+        padding: 7px 8px;
+      }
+
+      .check-item {
+        min-height: 36px;
+        padding: 6px 8px;
+      }
+
+      .check-item input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+      }
+
+      .btn, .seg-btn {
+        min-height: 36px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .export-bar {
+        top: calc(10px + env(safe-area-inset-top));
+        right: calc(10px + env(safe-area-inset-right));
+        gap: 4px;
+        padding: 4px;
+        max-width: calc(100vw - 56px - env(safe-area-inset-left) - env(safe-area-inset-right));
+      }
+
+      .export-bar .res-btn {
+        padding: 7px 6px;
+        font-size: 10.5px;
+      }
+
+      .export-bar .save-btn {
+        padding: 7px 8px;
+        font-size: 10.5px;
+        letter-spacing: 0.04em;
+      }
+
+      .nav-pill {
+        right: calc(10px + env(safe-area-inset-right));
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        padding: 9px 12px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Animated X-character fireworks screensaver"></canvas>
+
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar" class="sidebar hud-transition" aria-label="Fireworks Controls">
+    <button id="collapseBtn" class="collapse-tab" type="button" title="Collapse/Expand Sidebar">&#8249;</button>
+
+    <div class="sidebar-header">
+      <span class="sidebar-title">X-FIRE // 2027</span>
+      <button id="hideUiBtn" class="sidebar-hint" type="button" title="Hide UI (H or double-tap)">HIDE [H]</button>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="section-label">Theme</div>
+      <div class="seg-row" role="group" aria-label="Theme Mode">
+        <button id="themeDarkBtn" class="seg-btn active" type="button" data-theme="dark">Dark</button>
+        <button id="themeLightBtn" class="seg-btn" type="button" data-theme="light">Light [T]</button>
+      </div>
+
+      <div class="section-label">Salvo Size</div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>Min Fireworks</span>
+          <span id="valMinCount" class="control-val">3</span>
+        </div>
+        <input id="minCount" type="range" min="1" max="10" step="1" value="3" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>Max Fireworks</span>
+          <span id="valMaxCount" class="control-val">6</span>
+        </div>
+        <input id="maxCount" type="range" min="1" max="12" step="1" value="6" />
+      </div>
+
+      <div class="section-label">Shell Types</div>
+
+      <div class="check-grid">
+        <label class="check-item">
+          <input id="typePeony" type="checkbox" checked />
+          <span>Peony</span>
+        </label>
+        <label class="check-item">
+          <input id="typeWillow" type="checkbox" checked />
+          <span>Willow</span>
+        </label>
+        <label class="check-item">
+          <input id="typeRing" type="checkbox" checked />
+          <span>Ring</span>
+        </label>
+        <label class="check-item">
+          <input id="typePalm" type="checkbox" checked />
+          <span>Palm</span>
+        </label>
+      </div>
+
+      <div class="section-label">Motion &amp; Density</div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>Animation Speed</span>
+          <span id="valSpeed" class="control-val">1.0x</span>
+        </div>
+        <input id="animSpeed" type="range" min="0.1" max="3.0" step="0.1" value="1.0" />
+        <div class="res-group" role="group" aria-label="Speed Presets">
+          <button class="res-btn speed-btn" type="button" data-speed="0.5" style="flex:1">0.5x</button>
+          <button class="res-btn speed-btn active" type="button" data-speed="1" style="flex:1">1.0x</button>
+          <button class="res-btn speed-btn" type="button" data-speed="2" style="flex:1">2.0x</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>X Glyph Size</span>
+          <span id="valXSize" class="control-val">1.00x</span>
+        </div>
+        <input id="xSize" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>Detail / Sparks</span>
+          <span id="valDetail" class="control-val">1.00x</span>
+        </div>
+        <input id="detail" type="range" min="0.4" max="1.5" step="0.05" value="1.0" />
+      </div>
+
+      <div class="section-label">Aesthetics</div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>Palette</span>
+        </div>
+        <select id="palette">
+          <option value="newyear">Gold &amp; Hot Pink</option>
+          <option value="neon">Neon Magenta</option>
+          <option value="cyber">Cyber Cyan &amp; Pink</option>
+          <option value="pastel">Pastel Sparkle</option>
+        </select>
+      </div>
+
+      <div class="check-grid">
+        <label class="check-item">
+          <input id="optGlow" type="checkbox" checked />
+          <span>Glow</span>
+        </label>
+        <label class="check-item">
+          <input id="optTrails" type="checkbox" checked />
+          <span>Trails</span>
+        </label>
+        <label class="check-item">
+          <input id="optRain" type="checkbox" checked />
+          <span>Matrix Rain</span>
+        </label>
+        <label class="check-item">
+          <input id="optScanlines" type="checkbox" checked />
+          <span>Scanlines</span>
+        </label>
+        <label class="check-item check-item-wide">
+          <input id="optGreen" type="checkbox" checked />
+          <span>Emerald Sparks</span>
+        </label>
+      </div>
+
+      <div class="section-label">Actions</div>
+
+      <div class="btn-row">
+        <button id="launchBtn" class="btn btn-full" type="button">Launch Salvo Now</button>
+        <button id="pauseBtn" class="btn" type="button">Pause</button>
+        <button id="fullscreenBtn" class="btn" type="button">Fullscreen</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top-Right High-Res PNG Export -->
+  <div class="export-bar hud-transition">
+    <button id="topPauseBtn" class="btn save-btn" type="button" title="Pause / Resume [P]">Pause</button>
+    <div class="res-group" role="group" aria-label="Export Resolution">
+      <button class="res-btn active" type="button" data-scale="1">1x</button>
+      <button class="res-btn" type="button" data-scale="2">2x</button>
+      <button class="res-btn" type="button" data-scale="4">4x</button>
+    </div>
+    <button id="savePngBtn" class="btn save-btn" type="button">Save PNG</button>
+  </div>
+
+  <a href="index.html" class="nav-pill hud-transition" id="backFlowersBtn">&#8592; Flowers</a>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- Mobile Gallery Save Modal -->
+  <div id="galleryModal" class="gallery-modal" role="dialog" aria-modal="true" aria-label="Save Image to Gallery">
+    <div class="gallery-card">
+      <div class="gallery-head">
+        <span id="galleryTitle">SAVE TO GALLERY</span>
+        <button id="galleryCloseBtn" class="sidebar-hint" type="button">CLOSE</button>
+      </div>
+      <div class="gallery-tip">Tap <strong>Save to Photos</strong> (select &ldquo;Save Image&rdquo;) or <strong>long-press</strong> the image below and choose <strong>Save to Photos</strong>.</div>
+      <div class="gallery-img-wrap">
+        <img id="galleryPreviewImg" alt="Exported X-FIRE artwork" />
+      </div>
+      <div class="gallery-actions">
+        <button id="galleryShareBtn" class="btn active" type="button">Save to Photos</button>
+        <button id="galleryFileBtn" class="btn" type="button">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         SECTION 1: CONFIG & STATE
+         ===================================================================== */
+      const FONT_FAMILY = "'Share Tech Mono', 'JetBrains Mono', 'Fira Code', 'Cascadia Mono', Consolas, monospace";
+      const BASE_PARTICLE_CAP = 3200;
+
+      const THEME_BG = {
+        dark: '#000000',
+        light: '#faf5f8'
+      };
+
+      const PALETTES = {
+        dark: {
+          'newyear': [
+            { base: '#ff2a85', mid: '#ff79c6', bright: '#ffe3f3', trail: '#b8105b' },
+            { base: '#ffbf00', mid: '#ffe066', bright: '#fff7cc', trail: '#b87f00' },
+            { base: '#ff4da6', mid: '#ffa8d5', bright: '#fff0f7', trail: '#c4166c' },
+            { base: '#ff9900', mid: '#ffcc4d', bright: '#fff2cc', trail: '#b35c00' }
+          ],
+          'neon': [
+            { base: '#ff007f', mid: '#ff4da6', bright: '#ffd6eb', trail: '#9e004f' },
+            { base: '#ff00ff', mid: '#ff77ff', bright: '#ffe6ff', trail: '#990099' },
+            { base: '#ff1493', mid: '#ff66b8', bright: '#ffe0f2', trail: '#ad005c' },
+            { base: '#cc00ff', mid: '#e066ff', bright: '#f7d6ff', trail: '#7a0099' }
+          ],
+          'cyber': [
+            { base: '#ff2a85', mid: '#ff79c6', bright: '#ffe6f4', trail: '#b01259' },
+            { base: '#00e5ff', mid: '#66f0ff', bright: '#d9fbff', trail: '#008ea3' },
+            { base: '#ffbe0b', mid: '#ffe066', bright: '#fff7cc', trail: '#a87900' },
+            { base: '#8f5bff', mid: '#bda3ff', bright: '#eee6ff', trail: '#5128a8' }
+          ],
+          'pastel': [
+            { base: '#ff8ec6', mid: '#ffc2e0', bright: '#fff0f7', trail: '#c76192' },
+            { base: '#ffd166', mid: '#ffe6a3', bright: '#fff8e6', trail: '#bf9336' },
+            { base: '#a0e7e5', mid: '#cbf3f0', bright: '#f0fcfb', trail: '#5da6a3' },
+            { base: '#d9a7ff', mid: '#ebd1ff', bright: '#faf2ff', trail: '#9568ba' }
+          ],
+          greens: [
+            { base: '#00d96b', mid: '#4ff5a3', bright: '#ccffe6', trail: '#008a44' },
+            { base: '#6ed446', mid: '#a8f078', bright: '#e3ffcc', trail: '#3d8a22' }
+          ]
+        },
+        light: {
+          'newyear': [
+            { base: '#c90066', mid: '#eb2f8a', bright: '#ff5ca8', trail: '#7d003e' },
+            { base: '#b87600', mid: '#d99100', bright: '#f2aa18', trail: '#734700' },
+            { base: '#a80054', mid: '#d41c78', bright: '#f04d9e', trail: '#660033' },
+            { base: '#b84700', mid: '#db5c0a', bright: '#f57e2a', trail: '#752b00' }
+          ],
+          'neon': [
+            { base: '#bf005f', mid: '#e60073', bright: '#ff2e95', trail: '#73003a' },
+            { base: '#9e009e', mid: '#c41cc4', bright: '#e042e0', trail: '#5c005c' },
+            { base: '#b50079', mid: '#db0092', bright: '#fa2ea8', trail: '#6e0049' },
+            { base: '#7500b8', mid: '#9c1ce6', bright: '#b84dff', trail: '#490073' }
+          ],
+          'cyber': [
+            { base: '#c90066', mid: '#e61c7e', bright: '#ff479e', trail: '#7a003c' },
+            { base: '#007a8f', mid: '#009cb8', bright: '#14bdd9', trail: '#004e5c' },
+            { base: '#a87100', mid: '#cc8c00', bright: '#e6a619', trail: '#694600' },
+            { base: '#5928c2', mid: '#7942eb', bright: '#9b6bff', trail: '#37177d' }
+          ],
+          'pastel': [
+            { base: '#b83c78', mid: '#d65d98', bright: '#eb83b6', trail: '#7a224d' },
+            { base: '#a67417', mid: '#c99026', bright: '#e0ad43', trail: '#69470a' },
+            { base: '#2a7d7a', mid: '#3d9e9b', bright: '#5bc2be', trail: '#174f4d' },
+            { base: '#7645a3', mid: '#9662c7', bright: '#b584e0', trail: '#4b296b' }
+          ],
+          greens: [
+            { base: '#117a46', mid: '#1c9c5c', bright: '#2eb873', trail: '#094f2d' },
+            { base: '#467a1e', mid: '#5f9e2e', bright: '#7cc246', trail: '#2b4d11' }
+          ]
+        }
+      };
+
+      const config = {
+        theme: 'dark',
+        minCount: 3,
+        maxCount: 6,
+        enablePeony: true,
+        enableWillow: true,
+        enableRing: true,
+        enablePalm: true,
+        animSpeed: 1.0,
+        xSize: 1.0,
+        detail: 1.0,
+        palette: 'newyear',
+        glow: true,
+        trails: true,
+        rain: true,
+        scanlines: true,
+        greenSparks: true,
+        exportScale: 1
+      };
+
+      const sceneState = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        paused: false,
+        time: 0,
+        targetCount: 4,
+        fireworks: [],
+        rainDrops: [],
+        nextSeed: (Date.now() % 1000000) + 2027
+      };
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+      function getEffectiveDim(width, height) {
+        return height > width
+          ? Math.min(width * 1.25, height * 0.64)
+          : Math.min(width, height);
+      }
+
+      function getParticleCap() {
+        const base = sceneState.width <= 700 ? 1900 : BASE_PARTICLE_CAP;
+        return base * clamp(config.detail, 0.4, 1.5);
+      }
+
+      /* =====================================================================
+         SECTION 2: FIREWORK GENERATION, OVERLAP LIMITING & PHYSICS
+         ===================================================================== */
+      function getEnabledTypes() {
+        const types = [];
+        if (config.enablePeony) types.push('peony');
+        if (config.enableWillow) types.push('willow');
+        if (config.enableRing) types.push('ring');
+        if (config.enablePalm) types.push('palm');
+        return types.length ? types : ['peony'];
+      }
+
+      function pickColorGroup(rng) {
+        const themeObj = PALETTES[config.theme];
+        const mainList = themeObj[config.palette] || themeObj.newyear;
+        if (config.greenSparks && rng() < 0.20) {
+          return themeObj.greens[Math.floor(rng() * themeObj.greens.length)];
+        }
+        return mainList[Math.floor(rng() * mainList.length)];
+      }
+
+      /**
+       * Limits overlap between firework bursts:
+       * Allows soft edge overlap, but prevents two bursts from landing directly on top of each other.
+       */
+      function pickBurstTarget(rng, baseRadiusFrac, existing) {
+        const w = Math.max(1, sceneState.width);
+        const h = Math.max(1, sceneState.height);
+        const effDim = getEffectiveDim(w, h);
+        const minSepFactor = 0.56; // Allows light outer edge overlap, blocks stacked centers
+
+        let radiusFrac = baseRadiusFrac;
+        let best = null;
+        let bestRatio = -1;
+
+        for (let pass = 0; pass < 3; pass++) {
+          const rPx = radiusFrac * effDim;
+          const minX = Math.min(w * 0.42, Math.max(rPx * 0.72, w * 0.11));
+          const maxX = Math.max(w * 0.58, w - minX);
+          const minY = Math.min(h * 0.26, Math.max(rPx * 0.70, h * 0.12));
+          const maxY = Math.max(h * 0.54, h * 0.56);
+
+          for (let i = 0; i < 60; i++) {
+            const x = minX + rng() * Math.max(1, maxX - minX);
+            const y = minY + rng() * Math.max(1, maxY - minY);
+
+            let minRatio = Infinity;
+            let ok = true;
+            for (let j = 0; j < existing.length; j++) {
+              const other = existing[j];
+              const ox = other.tx * w;
+              const oy = other.ty * h;
+              const orPx = other.radiusFrac * effDim;
+              const reqDist = (rPx + orPx) * minSepFactor;
+              const dist = Math.hypot(x - ox, y - oy);
+              const ratio = dist / Math.max(1, reqDist);
+              if (ratio < minRatio) minRatio = ratio;
+              if (dist < reqDist) ok = false;
+            }
+
+            if (ok) {
+              return { tx: x / w, ty: y / h, radiusFrac };
+            }
+            if (minRatio > bestRatio) {
+              bestRatio = minRatio;
+              best = { tx: x / w, ty: y / h, radiusFrac };
+            }
+          }
+
+          radiusFrac *= 0.88;
+        }
+
+        if (best) return best;
+        return {
+          tx: 0.18 + rng() * 0.64,
+          ty: 0.18 + rng() * 0.34,
+          radiusFrac
+        };
+      }
+
+      function createBurstParticles(fw, rng) {
+        const currentTotal = sceneState.fireworks.reduce((sum, item) => sum + item.particles.length, 0);
+        const cap = getParticleCap();
+        const budgetScale = currentTotal > cap * 0.8 ? clamp(cap / (currentTotal + 220), 0.38, 1.0) : 1.0;
+        const d = clamp(config.detail * budgetScale, 0.38, 1.5);
+
+        const particles = [];
+        const addSpark = (angle, speed, life, size, role, drag, grav, twinkleSpeed) => {
+          particles.push({
+            x: 0,
+            y: 0,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            age: 0,
+            life,
+            size,
+            role, // 'bright' | 'mid' | 'base' | 'trail' | 'sec'
+            drag,
+            grav,
+            rot: rng() * Math.PI * 2,
+            rotSpeed: (rng() - 0.5) * 4.2,
+            twinklePhase: rng() * Math.PI * 2,
+            twinkleSpeed,
+            trail: []
+          });
+        };
+
+        if (fw.type === 'peony') {
+          const outerCount = Math.max(22, Math.round(44 * d));
+          for (let i = 0; i < outerCount; i++) {
+            const ang = (i / outerCount) * Math.PI * 2 + (rng() - 0.5) * 0.12;
+            const spd = (0.72 + rng() * 0.36);
+            addSpark(ang, spd, 1.25 + rng() * 0.65, 0.85 + rng() * 0.30, i % 3 === 0 ? 'bright' : 'base', 1.75, 0.34, 8 + rng() * 8);
+          }
+          const innerCount = Math.max(12, Math.round(22 * d));
+          for (let i = 0; i < innerCount; i++) {
+            const ang = (i / innerCount) * Math.PI * 2 + (rng() - 0.5) * 0.20;
+            const spd = (0.34 + rng() * 0.24);
+            addSpark(ang, spd, 0.95 + rng() * 0.45, 0.72 + rng() * 0.24, 'sec', 1.9, 0.30, 10 + rng() * 8);
+          }
+        } else if (fw.type === 'willow') {
+          const count = Math.max(24, Math.round(42 * d));
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.16;
+            const spd = (0.50 + rng() * 0.48);
+            addSpark(ang, spd, 1.9 + rng() * 0.85, 0.78 + rng() * 0.24, i % 2 === 0 ? 'mid' : 'bright', 1.35, 0.62, 6 + rng() * 6);
+          }
+        } else if (fw.type === 'ring') {
+          const ringCount = Math.max(20, Math.round(36 * d));
+          const tilt = 0.55 + rng() * 0.42;
+          const ringRot = rng() * Math.PI;
+          const cR = Math.cos(ringRot);
+          const sR = Math.sin(ringRot);
+          for (let i = 0; i < ringCount; i++) {
+            const a = (i / ringCount) * Math.PI * 2;
+            const lx = Math.cos(a);
+            const ly = Math.sin(a) * tilt;
+            const vx = (lx * cR - ly * sR) * 0.95;
+            const vy = (lx * sR + ly * cR) * 0.95;
+            particles.push({
+              x: 0,
+              y: 0,
+              vx,
+              vy,
+              age: 0,
+              life: 1.3 + rng() * 0.45,
+              size: 0.92 + rng() * 0.22,
+              role: 'bright',
+              drag: 1.85,
+              grav: 0.24,
+              rot: a,
+              rotSpeed: (rng() - 0.5) * 3.0,
+              twinklePhase: rng() * Math.PI * 2,
+              twinkleSpeed: 9 + rng() * 7,
+              trail: []
+            });
+          }
+          const coreCount = Math.max(10, Math.round(18 * d));
+          for (let i = 0; i < coreCount; i++) {
+            const a = (i / coreCount) * Math.PI * 2 + (rng() - 0.5) * 0.2;
+            addSpark(a, 0.42 + rng() * 0.14, 1.0 + rng() * 0.35, 0.72, 'sec', 2.0, 0.22, 12 + rng() * 6);
+          }
+        } else {
+          // Palm: thick dramatic curved fronds with bright tips
+          const fronds = 5 + Math.floor(rng() * 4);
+          const perFrond = Math.max(5, Math.round(8 * d));
+          for (let fIdx = 0; fIdx < fronds; fIdx++) {
+            const baseAng = (fIdx / fronds) * Math.PI * 2 + (rng() - 0.5) * 0.18;
+            for (let s = 0; s < perFrond; s++) {
+              const frac = (s + 1) / perFrond;
+              const spd = 0.36 + frac * 0.72;
+              const ang = baseAng + (rng() - 0.5) * 0.08;
+              const isTip = s === perFrond - 1;
+              addSpark(
+                ang,
+                spd,
+                1.45 + frac * 0.55 + rng() * 0.25,
+                isTip ? 1.25 : 0.74 + frac * 0.18,
+                isTip ? 'bright' : 'mid',
+                1.45,
+                0.48,
+                isTip ? 14 : 7
+              );
+            }
+          }
+        }
+
+        // Bright center flash sparks
+        for (let i = 0; i < 6; i++) {
+          addSpark(rng() * Math.PI * 2, 0.12 + rng() * 0.14, 0.40 + rng() * 0.20, 1.35, 'bright', 2.6, 0.05, 16);
+        }
+
+        return particles;
+      }
+
+      function createFirework(existing, initialDelay = 0) {
+        const seed = (sceneState.nextSeed = (sceneState.nextSeed + 7919) % 2147483647);
+        const rng = createRng(seed);
+        const types = getEnabledTypes();
+        const type = types[Math.floor(rng() * types.length)];
+        const baseRadiusFrac = type === 'willow' ? 0.18 + rng() * 0.07 : 0.15 + rng() * 0.08;
+        const target = pickBurstTarget(rng, baseRadiusFrac, existing);
+
+        const primaryColorIdx = Math.floor(rng() * 1000);
+        const secondaryColorIdx = primaryColorIdx + 1 + Math.floor(rng() * 2);
+
+        const launchX = clamp(target.tx + (rng() - 0.5) * 0.18, 0.08, 0.92);
+        const launchY = 1.04 + rng() * 0.04;
+        const ascendDuration = 0.75 + rng() * 0.55;
+
+        return {
+          seed,
+          type,
+          phase: initialDelay > 0 ? 'wait' : 'ascend',
+          waitLeft: initialDelay,
+          launchX,
+          launchY,
+          tx: target.tx,
+          ty: target.ty,
+          radiusFrac: target.radiusFrac,
+          x: launchX,
+          y: launchY,
+          ascendAge: 0,
+          ascendDuration,
+          swayAmp: (rng() - 0.5) * 0.025,
+          rocketTrail: [],
+          flashAge: 0,
+          primaryColor: pickColorGroup(rng),
+          secondaryColor: pickColorGroup(createRng(seed ^ secondaryColorIdx)),
+          particles: []
+        };
+      }
+
+      function pickTargetCount() {
+        const minC = Math.min(config.minCount, config.maxCount);
+        const maxC = Math.max(config.minCount, config.maxCount);
+        return minC + Math.floor(Math.random() * (maxC - minC + 1));
+      }
+
+      function resetSalvo() {
+        sceneState.targetCount = pickTargetCount();
+        sceneState.fireworks = [];
+        for (let i = 0; i < sceneState.targetCount; i++) {
+          const delay = i === 0 ? 0 : (i * 0.28 + Math.random() * 0.22);
+          const fw = createFirework(sceneState.fireworks, delay);
+          if (i === 0) {
+            // Fast-forward first rocket slightly so the screen is instantly alive
+            fw.ascendAge = fw.ascendDuration * 0.35;
+          }
+          sceneState.fireworks.push(fw);
+        }
+      }
+
+      function initRain() {
+        const count = Math.max(36, Math.floor(sceneState.width / 20));
+        const drops = [];
+        const rng = createRng(sceneState.nextSeed + 42);
+        for (let i = 0; i < count; i++) {
+          const depth = rng();
+          drops.push({
+            nx: (i + rng()) / count,
+            ny: rng(),
+            speed: 0.065 + depth * 0.14,
+            tailLen: 7 + Math.floor(rng() * 11),
+            size: 10.5 + depth * 7.5,
+            alpha: 0.14 + depth * 0.16,
+            rotSpeed: (rng() - 0.5) * 0.6,
+            phase: rng() * Math.PI * 2
+          });
+        }
+        sceneState.rainDrops = drops;
+      }
+
+      function updateSimulation(dt) {
+        if (sceneState.paused) return;
+
+        const simDt = dt * config.animSpeed;
+        sceneState.time += simDt;
+
+        for (const drop of sceneState.rainDrops) {
+          drop.ny += drop.speed * simDt;
+          if (drop.ny > 1.25) {
+            drop.ny = -0.15;
+            drop.nx = Math.random();
+          }
+        }
+
+        const minC = Math.min(config.minCount, config.maxCount);
+        const maxC = Math.max(config.minCount, config.maxCount);
+        sceneState.targetCount = clamp(sceneState.targetCount, minC, maxC);
+
+        for (let i = sceneState.fireworks.length - 1; i >= 0; i--) {
+          const fw = sceneState.fireworks[i];
+
+          if (fw.phase === 'wait') {
+            fw.waitLeft -= simDt;
+            if (fw.waitLeft <= 0) {
+              fw.phase = 'ascend';
+              fw.ascendAge = 0;
+            }
+            continue;
+          }
+
+          if (fw.phase === 'ascend') {
+            fw.ascendAge += simDt;
+            const t = clamp(fw.ascendAge / fw.ascendDuration, 0, 1);
+            // Smooth upward launch that decelerates as it reaches burst apex
+            const easedY = easeOutCubic(t);
+            const x = fw.launchX + (fw.tx - fw.launchX) * t + Math.sin(t * Math.PI * 2.5) * fw.swayAmp * (1 - t);
+            const y = fw.launchY + (fw.ty - fw.launchY) * easedY;
+
+            fw.x = x;
+            fw.y = y;
+
+            fw.rocketTrail.unshift({ x, y, life: 0.42, age: 0 });
+            if (fw.rocketTrail.length > 18) fw.rocketTrail.pop();
+            for (let j = fw.rocketTrail.length - 1; j >= 0; j--) {
+              fw.rocketTrail[j].age += simDt;
+              if (fw.rocketTrail[j].age >= fw.rocketTrail[j].life) {
+                fw.rocketTrail.splice(j, 1);
+              }
+            }
+
+            if (t >= 1) {
+              fw.phase = 'explode';
+              fw.flashAge = 0;
+              fw.particles = createBurstParticles(fw, createRng(fw.seed ^ 0xA5A5A5));
+            }
+            continue;
+          }
+
+          if (fw.phase === 'explode') {
+            fw.flashAge += simDt;
+            for (let j = fw.rocketTrail.length - 1; j >= 0; j--) {
+              fw.rocketTrail[j].age += simDt;
+              if (fw.rocketTrail[j].age >= fw.rocketTrail[j].life) {
+                fw.rocketTrail.splice(j, 1);
+              }
+            }
+
+            for (let j = fw.particles.length - 1; j >= 0; j--) {
+              const p = fw.particles[j];
+              p.age += simDt;
+              if (p.age >= p.life) {
+                fw.particles.splice(j, 1);
+                continue;
+              }
+              if (config.trails && (p.age > 0.015)) {
+                p.trail.unshift({ x: p.x, y: p.y });
+                if (p.trail.length > (fw.type === 'willow' ? 6 : 4)) p.trail.pop();
+              } else if (!config.trails && p.trail.length > 0) {
+                p.trail.length = 0;
+              }
+
+              const damp = Math.exp(-p.drag * simDt);
+              p.vx *= damp;
+              p.vy *= damp;
+              p.vy += p.grav * simDt;
+              p.x += p.vx * simDt;
+              p.y += p.vy * simDt;
+              p.rot += p.rotSpeed * simDt;
+            }
+
+            if (fw.particles.length === 0 && fw.rocketTrail.length === 0) {
+              if (sceneState.fireworks.length > maxC) {
+                sceneState.fireworks.splice(i, 1);
+              } else {
+                const others = sceneState.fireworks.filter((_, idx) => idx !== i);
+                sceneState.fireworks[i] = createFirework(others, Math.random() * 0.35);
+              }
+            }
+          }
+        }
+
+        while (sceneState.fireworks.length < minC) {
+          sceneState.fireworks.push(createFirework(sceneState.fireworks, Math.random() * 0.45));
+        }
+        while (sceneState.fireworks.length < sceneState.targetCount) {
+          sceneState.fireworks.push(createFirework(sceneState.fireworks, Math.random() * 0.6));
+        }
+      }
+
+      /* =====================================================================
+         SECTION 3: SPRITE ATLAS & HIGH-SPEED RENDERING
+         ===================================================================== */
+      const mainCanvas = document.getElementById('stage');
+      const mainCtx = mainCanvas.getContext('2d', { alpha: false });
+      const trailCanvas = document.createElement('canvas');
+      const trailCtx = trailCanvas.getContext('2d');
+      const fgCanvas = document.createElement('canvas');
+      const fgCtx = fgCanvas.getContext('2d');
+
+      const ATLAS_FONT_PX = 44;
+      const CRISP_TILE = 64;
+      const GLOW_TILE = 96;
+      const EXPORT_FONT_PX = 180;
+      const EXPORT_CRISP_TILE = 256;
+      const EXPORT_GLOW_TILE = 384;
+      const spriteAtlas = new Map();
+
+      function buildAtlasInto(targetMap, crispTile, fontPx, glowTile, glowBlur) {
+        targetMap.clear();
+        const themeObj = PALETTES[config.theme];
+        const mainList = themeObj[config.palette] || themeObj.newyear;
+        const colors = new Set();
+
+        for (const grp of mainList) {
+          colors.add(grp.base);
+          colors.add(grp.mid);
+          colors.add(grp.bright);
+          colors.add(grp.trail);
+        }
+        for (const gGrp of themeObj.greens) {
+          colors.add(gGrp.base);
+          colors.add(gGrp.mid);
+          colors.add(gGrp.bright);
+          colors.add(gGrp.trail);
+        }
+
+        const isLight = config.theme === 'light';
+
+        for (const hex of colors) {
+          const crisp = document.createElement('canvas');
+          crisp.width = crispTile;
+          crisp.height = crispTile;
+          const cCtx = crisp.getContext('2d');
+          cCtx.font = `700 ${fontPx}px ${FONT_FAMILY}`;
+          cCtx.textAlign = 'center';
+          cCtx.textBaseline = 'middle';
+          cCtx.fillStyle = hex;
+          cCtx.fillText('X', crispTile * 0.5, crispTile * 0.5);
+
+          const glow = document.createElement('canvas');
+          glow.width = glowTile;
+          glow.height = glowTile;
+          const gCtx = glow.getContext('2d');
+          gCtx.font = `700 ${fontPx}px ${FONT_FAMILY}`;
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillStyle = hex;
+          gCtx.shadowColor = hex;
+          if (isLight) {
+            gCtx.shadowBlur = glowBlur * 0.65;
+            gCtx.globalAlpha = 0.45;
+            gCtx.fillText('X', glowTile * 0.5, glowTile * 0.5);
+          } else {
+            gCtx.shadowBlur = glowBlur;
+            gCtx.fillText('X', glowTile * 0.5, glowTile * 0.5);
+            gCtx.fillText('X', glowTile * 0.5, glowTile * 0.5);
+          }
+
+          targetMap.set(hex, { crisp, glow });
+        }
+      }
+
+      function buildSpriteAtlas() {
+        buildAtlasInto(spriteAtlas, CRISP_TILE, ATLAS_FONT_PX, GLOW_TILE, 16);
+      }
+
+      const LIVE_ATLAS_SPEC = {
+        atlas: spriteAtlas,
+        fontPx: ATLAS_FONT_PX,
+        crispTile: CRISP_TILE,
+        glowTile: GLOW_TILE
+      };
+
+      function createScanlineTile(isLight) {
+        const t = document.createElement('canvas');
+        t.width = 4;
+        t.height = 4;
+        const pctx = t.getContext('2d');
+        if (isLight) {
+          pctx.fillStyle = 'rgba(130, 0, 65, 0.045)';
+          pctx.fillRect(0, 2, 4, 2);
+        } else {
+          pctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+          pctx.fillRect(0, 2, 4, 2);
+          pctx.fillStyle = 'rgba(255, 42, 133, 0.035)';
+          pctx.fillRect(0, 0, 4, 1);
+        }
+        return t;
+      }
+
+      const scanTiles = {
+        dark: createScanlineTile(false),
+        light: createScanlineTile(true)
+      };
+      const patternCache = { dark: new WeakMap(), light: new WeakMap() };
+
+      function getScanlinePattern(ctx) {
+        const theme = config.theme;
+        let pat = patternCache[theme].get(ctx);
+        if (!pat) {
+          pat = ctx.createPattern(scanTiles[theme], 'repeat');
+          patternCache[theme].set(ctx, pat);
+        }
+        return pat;
+      }
+
+      function stampGlyph(ctx, gx, gy, rot, glyphPx, alpha, colorHex, atlasSpec, isGlowPass) {
+        if (alpha <= 0.015) return;
+        const entry = atlasSpec.atlas.get(colorHex);
+        if (!entry) return;
+        const s = glyphPx / atlasSpec.fontPx;
+        const mCos = Math.cos(rot) * s;
+        const mSin = Math.sin(rot) * s;
+        ctx.setTransform(mCos, mSin, -mSin, mCos, gx, gy);
+        ctx.globalAlpha = alpha;
+        if (isGlowPass) {
+          ctx.drawImage(entry.glow, -atlasSpec.glowTile * 0.5, -atlasSpec.glowTile * 0.5);
+        } else {
+          ctx.drawImage(entry.crisp, -atlasSpec.crispTile * 0.5, -atlasSpec.crispTile * 0.5);
+        }
+      }
+
+      function drawRain(ctx, width, height, scale, atlasSpec) {
+        if (!config.rain) return;
+        const themeObj = PALETTES[config.theme];
+        const palList = themeObj[config.palette] || themeObj.newyear;
+        const greenList = themeObj.greens;
+        const lightBoost = config.theme === 'light' ? 1.25 : 1.0;
+
+        for (let idx = 0; idx < sceneState.rainDrops.length; idx++) {
+          const drop = sceneState.rainDrops[idx];
+          const x = drop.nx * width;
+          const baseY = drop.ny * height;
+          const stepY = drop.size * 1.42 * scale;
+          const gPx = drop.size * scale;
+          const useGreen = config.greenSparks && idx % 5 === 0;
+          const pal = palList[idx % palList.length];
+          const gPal = greenList[idx % greenList.length];
+          const headHex = useGreen ? gPal.bright : pal.bright;
+          const tailHex = useGreen ? gPal.mid : pal.mid;
+
+          for (let k = 0; k < drop.tailLen; k++) {
+            const y = baseY - k * stepY;
+            if (y < -24 * scale || y > height + 24 * scale) continue;
+            const isHead = k === 0;
+            const fade = Math.pow(1 - k / drop.tailLen, 1.35);
+            const rot = sceneState.time * drop.rotSpeed + drop.phase + k * 0.22;
+            const a = clamp(drop.alpha * fade * lightBoost * (isHead ? 1.35 : 0.90), 0, 0.44);
+
+            if (isHead && config.glow) {
+              stampGlyph(ctx, x, y, rot, gPx * 1.08, a * 0.45, headHex, atlasSpec, true);
+            }
+            stampGlyph(ctx, x, y, rot, isHead ? gPx * 1.06 : gPx, a, isHead ? headHex : tailHex, atlasSpec, false);
+          }
+        }
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawFireworksPass(ctx, width, height, scale, atlasSpec, isGlowPass) {
+        const effDim = getEffectiveDim(width, height);
+        const baseGlyphPx = clamp(effDim * 0.019, 9.5 * scale, 28 * scale) * config.xSize;
+        const glowMult = config.theme === 'light' ? 0.26 : 0.42;
+
+        for (let i = 0; i < sceneState.fireworks.length; i++) {
+          const fw = sceneState.fireworks[i];
+          if (fw.phase === 'wait') continue;
+
+          const pCol = fw.primaryColor;
+          const sCol = fw.secondaryColor;
+          const radiusPx = fw.radiusFrac * effDim;
+
+          // Rising rocket trail
+          for (let j = 0; j < fw.rocketTrail.length; j++) {
+            const tr = fw.rocketTrail[j];
+            const fade = clamp(1 - tr.age / tr.life, 0, 1);
+            const gx = tr.x * width;
+            const gy = tr.y * height;
+            const a = fade * 0.72 * (isGlowPass ? glowMult : 1);
+            stampGlyph(ctx, gx, gy, j * 0.5 + sceneState.time * 4, baseGlyphPx * (0.42 + 0.34 * fade), a, j === 0 ? pCol.bright : pCol.trail, atlasSpec, isGlowPass);
+          }
+
+          // Rising rocket head
+          if (fw.phase === 'ascend') {
+            const gx = fw.x * width;
+            const gy = fw.y * height;
+            const a = isGlowPass ? 0.85 * glowMult : 1.0;
+            stampGlyph(ctx, gx, gy, sceneState.time * 6, baseGlyphPx * (isGlowPass ? 1.55 : 1.2), a, pCol.bright, atlasSpec, isGlowPass);
+            continue;
+          }
+
+          // Brief burst flash core
+          if (fw.phase === 'explode' && fw.flashAge < 0.22) {
+            const fFade = 1 - fw.flashAge / 0.22;
+            const gx = fw.tx * width;
+            const gy = fw.ty * height;
+            stampGlyph(ctx, gx, gy, fw.flashAge * 8, baseGlyphPx * (1.8 + 1.4 * fFade), fFade * (isGlowPass ? 0.9 : 0.7), pCol.bright, atlasSpec, isGlowPass);
+          }
+
+          // Explosion particles
+          const cx = fw.tx * width;
+          const cy = fw.ty * height;
+          const burstScale = radiusPx * 1.45;
+
+          for (let j = 0; j < fw.particles.length; j++) {
+            const p = fw.particles[j];
+            const lifeFrac = clamp(p.age / p.life, 0, 1);
+            const fade = Math.pow(1 - lifeFrac, 1.35);
+            const twinkle = lifeFrac > 0.45 ? (0.62 + 0.38 * Math.sin(p.age * p.twinkleSpeed + p.twinklePhase)) : 1;
+            const colorHex = p.role === 'sec'
+              ? (lifeFrac < 0.35 ? sCol.bright : sCol.base)
+              : (p.role === 'bright' ? pCol.bright : (p.role === 'mid' ? pCol.mid : pCol.base));
+
+            // Particle short spark trail
+            if (!isGlowPass && p.trail.length > 0) {
+              for (let k = 0; k < p.trail.length; k++) {
+                const pt = p.trail[k];
+                const tFade = (1 - (k + 1) / (p.trail.length + 1)) * fade * 0.45;
+                stampGlyph(
+                  ctx,
+                  cx + pt.x * burstScale,
+                  cy + pt.y * burstScale,
+                  p.rot - k * 0.2,
+                  baseGlyphPx * p.size * (0.52 - k * 0.05),
+                  tFade,
+                  p.role === 'sec' ? sCol.trail : pCol.trail,
+                  atlasSpec,
+                  false
+                );
+              }
+            }
+
+            const gx = cx + p.x * burstScale;
+            const gy = cy + p.y * burstScale;
+            const a = fade * twinkle * (isGlowPass ? glowMult : 1);
+            stampGlyph(ctx, gx, gy, p.rot, baseGlyphPx * p.size * (0.55 + 0.45 * fade), a, colorHex, atlasSpec, isGlowPass);
+          }
+        }
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawScanlines(ctx, width, height, scale) {
+        if (!config.scanlines) return;
+        ctx.save();
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.fillStyle = getScanlinePattern(ctx);
+        ctx.fillRect(0, 0, width / scale, height / scale);
+        ctx.restore();
+      }
+
+      function renderLiveFrame(dt) {
+        const w = mainCanvas.width;
+        const h = mainCanvas.height;
+        const scale = sceneState.dpr;
+
+        mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+        mainCtx.globalAlpha = 1;
+        mainCtx.fillStyle = THEME_BG[config.theme];
+        mainCtx.fillRect(0, 0, w, h);
+
+        drawRain(mainCtx, w, h, scale, LIVE_ATLAS_SPEC);
+
+        fgCtx.setTransform(1, 0, 0, 1, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        if (config.glow) {
+          fgCtx.save();
+          fgCtx.globalCompositeOperation = config.theme === 'dark' ? 'lighter' : 'source-over';
+          drawFireworksPass(fgCtx, w, h, scale, LIVE_ATLAS_SPEC, true);
+          fgCtx.restore();
+        }
+        drawFireworksPass(fgCtx, w, h, scale, LIVE_ATLAS_SPEC, false);
+
+        if (config.trails) {
+          trailCtx.save();
+          if (!sceneState.paused) {
+            const fadeRate = 1 - Math.pow(0.015, Math.max(0.001, dt * config.animSpeed));
+            trailCtx.globalCompositeOperation = 'destination-out';
+            trailCtx.fillStyle = `rgba(0, 0, 0, ${clamp(fadeRate, 0.06, 0.36)})`;
+            trailCtx.fillRect(0, 0, w, h);
+          }
+          trailCtx.globalCompositeOperation = 'source-over';
+          trailCtx.globalAlpha = 0.76;
+          trailCtx.drawImage(fgCanvas, 0, 0);
+          trailCtx.restore();
+
+          mainCtx.drawImage(trailCanvas, 0, 0);
+        }
+
+        mainCtx.drawImage(fgCanvas, 0, 0);
+        drawScanlines(mainCtx, w, h, scale);
+      }
+
+      function resizeAllCanvases() {
+        const prevWidth = sceneState.width;
+        const vv = window.visualViewport;
+        sceneState.width = Math.round(vv ? vv.width : window.innerWidth);
+        sceneState.height = Math.round(vv ? vv.height : window.innerHeight);
+        sceneState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const w = Math.max(1, Math.floor(sceneState.width * sceneState.dpr));
+        const h = Math.max(1, Math.floor(sceneState.height * sceneState.dpr));
+
+        mainCanvas.width = w;
+        mainCanvas.height = h;
+        trailCanvas.width = w;
+        trailCanvas.height = h;
+        fgCanvas.width = w;
+        fgCanvas.height = h;
+
+        if (Math.abs(sceneState.width - prevWidth) > 60 && sceneState.rainDrops.length > 0) {
+          initRain();
+        }
+      }
+
+      /* =====================================================================
+         SECTION 4: UI, CONTROLS & ANIMATION LOOP
+         ===================================================================== */
+      const el = {
+        sidebar: document.getElementById('sidebar'),
+        collapseBtn: document.getElementById('collapseBtn'),
+        hideUiBtn: document.getElementById('hideUiBtn'),
+        themeColorMeta: document.getElementById('themeColorMeta'),
+        themeDarkBtn: document.getElementById('themeDarkBtn'),
+        themeLightBtn: document.getElementById('themeLightBtn'),
+        minCount: document.getElementById('minCount'),
+        maxCount: document.getElementById('maxCount'),
+        valMinCount: document.getElementById('valMinCount'),
+        valMaxCount: document.getElementById('valMaxCount'),
+        typePeony: document.getElementById('typePeony'),
+        typeWillow: document.getElementById('typeWillow'),
+        typeRing: document.getElementById('typeRing'),
+        typePalm: document.getElementById('typePalm'),
+        animSpeed: document.getElementById('animSpeed'),
+        valSpeed: document.getElementById('valSpeed'),
+        xSize: document.getElementById('xSize'),
+        valXSize: document.getElementById('valXSize'),
+        detail: document.getElementById('detail'),
+        valDetail: document.getElementById('valDetail'),
+        palette: document.getElementById('palette'),
+        optGlow: document.getElementById('optGlow'),
+        optTrails: document.getElementById('optTrails'),
+        optRain: document.getElementById('optRain'),
+        optScanlines: document.getElementById('optScanlines'),
+        optGreen: document.getElementById('optGreen'),
+        launchBtn: document.getElementById('launchBtn'),
+        pauseBtn: document.getElementById('pauseBtn'),
+        topPauseBtn: document.getElementById('topPauseBtn'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
+        savePngBtn: document.getElementById('savePngBtn'),
+        resBtns: Array.from(document.querySelectorAll('.res-btn[data-scale]')),
+        speedBtns: Array.from(document.querySelectorAll('.speed-btn[data-speed]')),
+        toast: document.getElementById('toast'),
+        galleryModal: document.getElementById('galleryModal'),
+        galleryTitle: document.getElementById('galleryTitle'),
+        galleryPreviewImg: document.getElementById('galleryPreviewImg'),
+        galleryShareBtn: document.getElementById('galleryShareBtn'),
+        galleryFileBtn: document.getElementById('galleryFileBtn'),
+        galleryCloseBtn: document.getElementById('galleryCloseBtn')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('visible'), 1600);
+      }
+
+      function setTheme(theme) {
+        config.theme = theme === 'light' ? 'light' : 'dark';
+        document.body.classList.toggle('light-mode', config.theme === 'light');
+        if (el.themeColorMeta) el.themeColorMeta.content = THEME_BG[config.theme];
+        el.themeDarkBtn.classList.toggle('active', config.theme === 'dark');
+        el.themeLightBtn.classList.toggle('active', config.theme === 'light');
+        trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+        buildSpriteAtlas();
+      }
+
+      function syncCountInputs(changed) {
+        let minV = parseInt(el.minCount.value, 10);
+        let maxV = parseInt(el.maxCount.value, 10);
+        if (changed === 'min' && minV > maxV) {
+          maxV = minV;
+          el.maxCount.value = maxV;
+        } else if (changed === 'max' && maxV < minV) {
+          minV = maxV;
+          el.minCount.value = minV;
+        }
+        config.minCount = minV;
+        config.maxCount = maxV;
+        el.valMinCount.textContent = minV;
+        el.valMaxCount.textContent = maxV;
+        sceneState.targetCount = clamp(sceneState.targetCount, minV, maxV);
+      }
+
+      function enforceAtLeastOneType(changedEl) {
+        const any = el.typePeony.checked || el.typeWillow.checked || el.typeRing.checked || el.typePalm.checked;
+        if (!any) changedEl.checked = true;
+        config.enablePeony = el.typePeony.checked;
+        config.enableWillow = el.typeWillow.checked;
+        config.enableRing = el.typeRing.checked;
+        config.enablePalm = el.typePalm.checked;
+      }
+
+      el.themeDarkBtn.addEventListener('click', () => setTheme('dark'));
+      el.themeLightBtn.addEventListener('click', () => setTheme('light'));
+      el.minCount.addEventListener('input', () => syncCountInputs('min'));
+      el.maxCount.addEventListener('input', () => syncCountInputs('max'));
+
+      [el.typePeony, el.typeWillow, el.typeRing, el.typePalm].forEach((cb) => {
+        cb.addEventListener('change', () => enforceAtLeastOneType(cb));
+      });
+
+      function setAnimSpeed(val) {
+        config.animSpeed = clamp(val, 0.1, 3.0);
+        el.animSpeed.value = config.animSpeed.toFixed(1);
+        el.valSpeed.textContent = `${config.animSpeed.toFixed(1)}x`;
+        el.speedBtns.forEach((b) => {
+          b.classList.toggle('active', Math.abs(parseFloat(b.dataset.speed) - config.animSpeed) < 0.01);
+        });
+      }
+
+      el.animSpeed.addEventListener('input', () => setAnimSpeed(parseFloat(el.animSpeed.value)));
+      el.speedBtns.forEach((btn) => btn.addEventListener('click', () => setAnimSpeed(parseFloat(btn.dataset.speed))));
+
+      el.xSize.addEventListener('input', () => {
+        config.xSize = parseFloat(el.xSize.value);
+        el.valXSize.textContent = `${config.xSize.toFixed(2)}x`;
+      });
+
+      el.detail.addEventListener('input', () => {
+        config.detail = parseFloat(el.detail.value);
+        el.valDetail.textContent = `${config.detail.toFixed(2)}x`;
+      });
+
+      el.palette.addEventListener('change', () => {
+        config.palette = el.palette.value;
+        buildSpriteAtlas();
+      });
+
+      el.optGlow.addEventListener('change', () => { config.glow = el.optGlow.checked; });
+      el.optTrails.addEventListener('change', () => {
+        config.trails = el.optTrails.checked;
+        if (!config.trails) trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+      });
+      el.optRain.addEventListener('change', () => { config.rain = el.optRain.checked; });
+      el.optScanlines.addEventListener('change', () => { config.scanlines = el.optScanlines.checked; });
+      el.optGreen.addEventListener('change', () => { config.greenSparks = el.optGreen.checked; });
+
+      el.launchBtn.addEventListener('click', () => {
+        trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+        resetSalvo();
+      });
+
+      function togglePause() {
+        sceneState.paused = !sceneState.paused;
+        const label = sceneState.paused ? 'Play' : 'Pause';
+        el.pauseBtn.textContent = label;
+        el.topPauseBtn.textContent = label;
+        el.pauseBtn.classList.toggle('active', sceneState.paused);
+        el.topPauseBtn.classList.toggle('active', sceneState.paused);
+      }
+
+      el.pauseBtn.addEventListener('click', togglePause);
+      el.topPauseBtn.addEventListener('click', togglePause);
+
+      el.fullscreenBtn.addEventListener('click', () => {
+        const docEl = document.documentElement;
+        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if (!reqFs) {
+          showToast('TAP SHARE -> ADD TO HOME SCREEN');
+          return;
+        }
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          Promise.resolve(reqFs.call(docEl)).catch(() => {
+            showToast('FULLSCREEN BLOCKED BY BROWSER');
+          });
+        } else if (exitFs) {
+          Promise.resolve(exitFs.call(document)).catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        el.fullscreenBtn.textContent = isFs ? 'Exit FS' : 'Fullscreen';
+        el.fullscreenBtn.classList.toggle('active', isFs);
+      });
+
+      function setSidebarCollapsed(collapsed) {
+        el.sidebar.classList.toggle('collapsed', collapsed);
+        el.collapseBtn.innerHTML = collapsed ? '&#8250;' : '&#8249;';
+      }
+
+      el.collapseBtn.addEventListener('click', () => {
+        setSidebarCollapsed(!el.sidebar.classList.contains('collapsed'));
+      });
+
+      function toggleCleanUi() {
+        const hidden = document.body.classList.toggle('ui-hidden');
+        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        showToast(
+          hidden
+            ? (isTouch ? 'CLEAN MODE // DOUBLE-TAP TO RESTORE' : 'CLEAN MODE // PRESS H TO RESTORE UI')
+            : 'UI RESTORED'
+        );
+      }
+
+      el.hideUiBtn.addEventListener('click', toggleCleanUi);
+
+      let lastCanvasTapAt = 0;
+      mainCanvas.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const now = performance.now();
+        if (now - lastCanvasTapAt < 320) {
+          lastCanvasTapAt = 0;
+          toggleCleanUi();
+          return;
+        }
+        lastCanvasTapAt = now;
+        if (window.innerWidth <= 700 && !el.sidebar.classList.contains('collapsed')) {
+          setSidebarCollapsed(true);
+        }
+      });
+
+      el.resBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.exportScale = parseInt(btn.dataset.scale, 10);
+          el.resBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (key === 'h') {
+          toggleCleanUi();
+        } else if (key === 't') {
+          const next = config.theme === 'dark' ? 'light' : 'dark';
+          setTheme(next);
+          showToast(next === 'light' ? 'LIGHT MODE' : 'DARK MODE');
+        } else if (key === 'p') {
+          togglePause();
+          showToast(sceneState.paused ? 'PAUSED // READY TO SAVE' : 'RESUMED');
+        }
+      });
+
+      window.addEventListener('resize', resizeAllCanvases);
+      window.addEventListener('orientationchange', () => setTimeout(resizeAllCanvases, 150));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeAllCanvases);
+      }
+
+      /* =====================================================================
+         SECTION 5: HIGH-RESOLUTION PNG EXPORT (GALLERY ON MOBILE / FILE ON DESKTOP)
+         ===================================================================== */
+      function isMobileDevice() {
+        return (
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+          (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024)
+        );
+      }
+
+      function triggerFileDownload(href, filename, isBlobUrl) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          if (isBlobUrl) URL.revokeObjectURL(href);
+        }, 30000);
+      }
+
+      let pendingGalleryState = null;
+
+      function closeGalleryModal() {
+        el.galleryModal.classList.remove('open');
+        el.galleryPreviewImg.removeAttribute('src');
+        if (pendingGalleryState && pendingGalleryState.url) {
+          URL.revokeObjectURL(pendingGalleryState.url);
+        }
+        pendingGalleryState = null;
+      }
+
+      async function shareImageFile(file) {
+        if (!navigator.share || !navigator.canShare) return false;
+        try {
+          if (!navigator.canShare({ files: [file] })) return false;
+        } catch (_) {
+          return false;
+        }
+        await navigator.share({
+          files: [file],
+          title: 'X-FIRE // Happy New Year!'
+        });
+        return true;
+      }
+
+      function openGalleryModal(blob, filename, w, h) {
+        closeGalleryModal();
+        const url = URL.createObjectURL(blob);
+        const file = typeof File === 'function' ? new File([blob], filename, { type: 'image/png' }) : null;
+        pendingGalleryState = { blob, url, file, filename };
+        el.galleryTitle.textContent = `SAVE TO GALLERY // ${w}x${h}`;
+        el.galleryPreviewImg.src = url;
+        let canShareFiles = false;
+        try {
+          canShareFiles = Boolean(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+        } catch (_) {
+          canShareFiles = false;
+        }
+        el.galleryShareBtn.style.display = canShareFiles ? '' : 'none';
+        el.galleryModal.classList.add('open');
+      }
+
+      el.galleryCloseBtn.addEventListener('click', closeGalleryModal);
+      el.galleryModal.addEventListener('click', (e) => {
+        if (e.target === el.galleryModal) closeGalleryModal();
+      });
+
+      el.galleryShareBtn.addEventListener('click', async () => {
+        if (!pendingGalleryState || !pendingGalleryState.file) return;
+        try {
+          const ok = await shareImageFile(pendingGalleryState.file);
+          if (ok) {
+            showToast('CHOOSE "SAVE IMAGE" FOR GALLERY');
+            closeGalleryModal();
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          showToast('LONG-PRESS IMAGE -> SAVE TO PHOTOS');
+        }
+      });
+
+      el.galleryFileBtn.addEventListener('click', () => {
+        if (!pendingGalleryState) return;
+        triggerFileDownload(pendingGalleryState.url, pendingGalleryState.filename, false);
+        showToast(`DOWNLOADED ${pendingGalleryState.filename}`);
+      });
+
+      function exportHighResPng() {
+        el.savePngBtn.textContent = 'Saving...';
+        el.savePngBtn.disabled = true;
+
+        try {
+          const requestedScale = config.exportScale;
+          const mobile = isMobileDevice();
+          const maxDim = mobile ? 4096 : 10000;
+          const maxArea = mobile ? 16000000 : 64000000;
+          const areaScale = Math.sqrt(maxArea / Math.max(1, sceneState.width * sceneState.height));
+          const safeScale = Math.min(
+            requestedScale,
+            maxDim / Math.max(1, sceneState.width),
+            maxDim / Math.max(1, sceneState.height),
+            areaScale
+          );
+          const w = Math.max(1, Math.floor(sceneState.width * safeScale));
+          const h = Math.max(1, Math.floor(sceneState.height * safeScale));
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = w;
+          outCanvas.height = h;
+          const outCtx = outCanvas.getContext('2d', { alpha: false });
+          if (!outCtx) throw new Error('Canvas 2D context unavailable at this size');
+
+          const exportAtlas = new Map();
+          buildAtlasInto(exportAtlas, EXPORT_CRISP_TILE, EXPORT_FONT_PX, EXPORT_GLOW_TILE, 44);
+          const exportSpec = {
+            atlas: exportAtlas,
+            fontPx: EXPORT_FONT_PX,
+            crispTile: EXPORT_CRISP_TILE,
+            glowTile: EXPORT_GLOW_TILE
+          };
+
+          outCtx.fillStyle = THEME_BG[config.theme];
+          outCtx.fillRect(0, 0, w, h);
+          drawRain(outCtx, w, h, safeScale, exportSpec);
+
+          if (config.glow) {
+            outCtx.save();
+            outCtx.globalCompositeOperation = config.theme === 'dark' ? 'lighter' : 'source-over';
+            drawFireworksPass(outCtx, w, h, safeScale, exportSpec, true);
+            outCtx.restore();
+          }
+          drawFireworksPass(outCtx, w, h, safeScale, exportSpec, false);
+          drawScanlines(outCtx, w, h, safeScale);
+
+          const filename = `x-fire-${config.theme}-${w}x${h}.png`;
+          const finishUi = () => {
+            el.savePngBtn.textContent = 'Save PNG';
+            el.savePngBtn.disabled = false;
+          };
+
+          if (mobile && typeof outCanvas.toBlob === 'function') {
+            outCanvas.toBlob(async (blob) => {
+              finishUi();
+              if (!blob) {
+                showToast('EXPORT FAILED // TRY LOWER SCALE');
+                return;
+              }
+              const file = typeof File === 'function' ? new File([blob], filename, { type: 'image/png' }) : null;
+              if (file) {
+                try {
+                  const shared = await shareImageFile(file);
+                  if (shared) {
+                    showToast('SAVED / SHARED');
+                    return;
+                  }
+                } catch (err) {
+                  if (err && err.name === 'AbortError') return;
+                }
+              }
+              openGalleryModal(blob, filename, w, h);
+            }, 'image/png');
+            return;
+          }
+
+          if (w * h <= 16000000) {
+            try {
+              const dataUrl = outCanvas.toDataURL('image/png');
+              if (dataUrl && dataUrl.length > 32) {
+                triggerFileDownload(dataUrl, filename, false);
+                showToast(`EXPORTED ${w}x${h} PNG`);
+                finishUi();
+                return;
+              }
+            } catch (_) {}
+          }
+
+          if (typeof outCanvas.toBlob === 'function') {
+            outCanvas.toBlob((blob) => {
+              if (blob) {
+                const url = URL.createObjectURL(blob);
+                triggerFileDownload(url, filename, true);
+                showToast(`EXPORTED ${w}x${h} PNG`);
+              } else {
+                showToast('EXPORT FAILED // TRY LOWER SCALE');
+              }
+              finishUi();
+            }, 'image/png');
+          } else {
+            triggerFileDownload(outCanvas.toDataURL('image/png'), filename, false);
+            showToast(`EXPORTED ${w}x${h} PNG`);
+            finishUi();
+          }
+        } catch (err) {
+          el.savePngBtn.textContent = 'Save PNG';
+          el.savePngBtn.disabled = false;
+          showToast(`EXPORT ERROR: ${err && err.message ? err.message : 'UNKNOWN'}`);
+        }
+      }
+
+      el.savePngBtn.addEventListener('click', exportHighResPng);
+
+      /* =====================================================================
+         BOOT & REQUESTANIMATIONFRAME LOOP
+         ===================================================================== */
+      let rafId = null;
+      let lastTs = null;
+
+      function frame(ts) {
+        if (document.hidden) {
+          rafId = null;
+          lastTs = null;
+          return;
+        }
+        const dt = lastTs === null ? 0.016 : clamp((ts - lastTs) / 1000, 0, 0.05);
+        lastTs = ts;
+
+        updateSimulation(dt);
+        renderLiveFrame(dt);
+
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function startLoop() {
+        if (rafId === null && !document.hidden) {
+          lastTs = null;
+          rafId = requestAnimationFrame(frame);
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastTs = null;
+        } else {
+          startLoop();
+        }
+      });
+
+      resizeAllCanvases();
+      if (sceneState.width <= 700) {
+        setSidebarCollapsed(true);
+      }
+      buildSpriteAtlas();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(buildSpriteAtlas).catch(() => {});
+      }
+      initRain();
+      resetSalvo();
+      startLoop();
+    })();
+  </script>
+</body>
+</html>

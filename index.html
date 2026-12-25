@@ -91,9 +91,14 @@
     }
 
     body.ui-hidden .sidebar,
-    body.ui-hidden .export-bar {
+    body.ui-hidden .export-bar,
+    body.ui-hidden .nav-pill {
       opacity: 0;
       pointer-events: none;
+    }
+
+    body.ui-hidden .nav-pill {
+      transform: translateY(16px);
     }
 
     body.ui-hidden .sidebar {
@@ -461,6 +466,38 @@
       font-size: 11px;
     }
 
+    /* Bottom-right navigation button to Happy New Year fireworks page */
+    .nav-pill {
+      position: fixed;
+      right: calc(12px + env(safe-area-inset-right));
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink-border);
+      box-shadow: var(--panel-shadow);
+      color: var(--pink-bright);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      touch-action: manipulation;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.15s, color 0.15s;
+    }
+
+    .nav-pill:hover {
+      background: var(--btn-hover);
+      color: var(--btn-hover-text);
+    }
+
+    .nav-pill:active {
+      transform: translateY(1px);
+    }
+
     /* Brief ephemeral toast when toggling clean mode / exporting */
     .toast {
       position: fixed;
@@ -623,6 +660,13 @@
         font-size: 10.5px;
         letter-spacing: 0.04em;
       }
+
+      .nav-pill {
+        right: calc(10px + env(safe-area-inset-right));
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        padding: 9px 12px;
+        font-size: 11px;
+      }
     }
   </style>
 </head>
@@ -772,6 +816,8 @@
     </div>
     <button id="savePngBtn" class="btn save-btn" type="button">Save PNG</button>
   </div>
+
+  <a href="newyear.html" class="nav-pill hud-transition" id="newYearBtn">Happy new year!</a>
 
   <div id="toast" class="toast" aria-live="polite"></div>
 
